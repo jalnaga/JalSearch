@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jalsearch"
+version = "0.1.0"
+description = "로컬 Markdown 분야 지도와 절 단위 검색"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/jalnaga/JalSearch"
+
+[project.scripts]
+jalsearch = "jalsearch.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

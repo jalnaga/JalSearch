@@ -1,0 +1,2 @@
+Synthetic calibration record
+Target temperature: 18 C
