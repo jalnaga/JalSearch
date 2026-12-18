@@ -8,6 +8,7 @@ import re
 import sys
 
 from . import Index
+from ._curation import curate
 from ._knowledge import discover_sources
 
 
@@ -82,6 +83,7 @@ def main():
                         help="허용 출처 이름=디렉터리 (생략하면 JalKnowledge 설정 사용)")
     parser.add_argument("--evidence-root", type=_named_directory, action="append", default=[],
                         help="첨부에 허용할 출처 이름=디렉터리 (반복 지정 가능)")
+    parser.add_argument("--include-history", action="store_true", help="정류 전 원본 목록과 순위 사용")
     commands = parser.add_subparsers(dest="command", required=True)
     mapping = commands.add_parser("map", help="문서와 목차를 표시합니다.")
     mapping.add_argument("--open", metavar="문서:절", help="목차에서 선택한 절을 엽니다.")
@@ -99,7 +101,7 @@ def main():
         parser.error("출처 이름을 한 번씩만 지정해 주세요.")
     if not sources:
         try:
-            sources = discover_sources()
+            sources, central_repository = discover_sources()
         except ValueError as error:
             parser.error(str(error))
     evidence_roots = defaultdict(list)
@@ -122,6 +124,8 @@ def main():
         result, hits = index._search(args.query, sources, grouped=True, partial=True, **options)
     else:
         result, hits = index.map_documents(sources, **options), []
+    if not args.source and not args.include_history:
+        hits = curate(result, hits, sources, central_repository)
     code = _status(result)
     if code == 1:
         return code

@@ -77,13 +77,13 @@ def _central_directory(link):
 
 
 def discover_sources():
-    """가장 가까운 설정과 일치하는 로컬 출처만 반환합니다."""
+    """허용된 로컬 출처와 확인한 중앙 저장소 식별자를 반환합니다."""
     try:
         root = _project_root()
         config = _read_config(root)
         sources = {config["role"]: _knowledge_directory(root, config)}
         if config["role"] == "project" and "central" in config:
             sources["central"] = _central_directory(config["central"])
-        return sources
+        return sources, config["central"]["repository"] if len(sources) == 2 else None
     except (OSError, RuntimeError, tomllib.TOMLDecodeError, UnicodeError):
         raise ValueError("JalKnowledge 설정 또는 지식 디렉터리를 읽을 수 없습니다.") from None

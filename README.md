@@ -48,6 +48,23 @@ repository = "https://example.org/team/wiki"
 
 연결이 누락되거나 설정이 잘못되면 종료 코드 2로 중단합니다. `--source`를 하나 이상 지정하면 지정한 출처만 조회합니다. 중앙 저장소는 로컬 체크아웃을 사용합니다.
 
+## 정류 결과와 이력 검색
+
+0.3.0부터 자동 탐색으로 찾은 지식 폴더의 `.jal-curation.json`을 읽습니다. JalKnowledge가 정류한 문서(`curated`)를 먼저, 미등록 문서를 다음에, 검토 대기(`pending`)를 마지막에 표시합니다. 같은 상태에서는 기존 순위를 유지합니다. 기본 지도와 검색에서 퇴역 문서(`retired`)를 제외합니다.
+
+사본(`alias`)은 현재 결과에 정류된 대표 문서가 있고 두 문서의 SHA-256이 장부와 서로 일치할 때만 접습니다. 이때 CRLF를 LF로 맞춥니다. 프로젝트와 중앙의 대표 문서는 프로젝트 장부의 `central_repository`가 현재 중앙과 일치하고 `central_copies`에 연결된 두 원문과 해시가 모두 확인될 때 프로젝트 원본을 표시합니다. 정류 관계가 없는 별도 관찰은 내용이 같아도 각각 표시합니다. 원문이나 연결이 달라져 확인할 수 없는 관계는 적용하지 않습니다.
+
+이전 사본과 근거를 찾을 때는 명령 앞에 `--include-history`를 붙입니다. 이력 모드에서는 전체 지도와 원래 검색 순위를 사용하므로 열람·첨부 검증도 같은 옵션과 해당 화면의 번호를 사용하세요.
+
+```sh
+jalsearch --include-history search "cooling calibration"
+jalsearch --include-history search "cooling calibration" --open 1
+jalsearch --include-history map
+jalsearch --include-history verify-attachment 1:2:1
+```
+
+명시적 `--source`, 역참조 조회와 Python API는 지정된 출처의 전체 원문을 사용합니다. 정류 상태는 표시와 순위를 정합니다. 출처와 근거의 열람 범위는 기존 접근 설정을 따릅니다.
+
 ## 지도, 검색, 첨부 확인
 
 아래 명령은 소스 디렉터리의 [합성 냉각 점검 문서](examples/library/cooling.md)와 [첨부 기록](examples/proofs/calibration.txt)을 사용합니다.
