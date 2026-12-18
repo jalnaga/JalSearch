@@ -20,9 +20,33 @@ python3 -m venv .venv
 ./.venv/bin/python -m pip install .
 ```
 
-wheel이 있다면 `.` 대신 wheel 경로를 지정합니다. 소스 빌드에는 setuptools 77.0.0 이상이 필요하며 런타임은 Python 표준 라이브러리를 사용합니다.
+wheel이 있다면 `.` 대신 wheel 경로를 지정합니다. 소스 빌드에는 setuptools 77.0.0 이상이 필요합니다. Python 3.9와 3.10에서는 TOML을 읽기 위해 tomli가 함께 설치됩니다.
 
 가상 환경을 활성화하면 `jalsearch`와 `python -m jalsearch`를 같은 방식으로 사용할 수 있습니다. 활성화 없이 실행하려면 해당 가상 환경의 Python에 `-m jalsearch`를 전달합니다.
+
+## JalKnowledge 자동 탐색
+
+0.2.0부터 JalKnowledge로 초기화한 프로젝트와 하위 폴더에서 다음 명령을 실행할 수 있습니다.
+
+```sh
+jalsearch map
+jalsearch search "cooling calibration"
+```
+
+`--source`를 생략하면 현재 폴더부터 상위로 올라가며 가장 가까운 `.jal-knowledge/config.toml`을 읽습니다. 첫 번째 `.git`이 있는 디렉터리까지 확인합니다. 다음은 프로젝트 설정 예입니다.
+
+```toml
+schema = 1
+role = "project"
+knowledge = "knowledge"
+
+[central]
+repository = "https://example.org/team/wiki"
+```
+
+`project`는 설정 루트 안의 지식 폴더입니다. 링크를 경유하거나 상위로 이동하는 경로는 거부합니다. 선택 항목인 `[central]`을 지정하면 사용자 홈의 `.jal-knowledge/locations.json`에서 저장소 식별자에 등록된 중앙 루트 절대 경로를 찾습니다. `JAL_KNOWLEDGE_HOME`에 절대 경로를 설정하면 그 안의 `locations.json`을 사용합니다. 중앙 설정은 최상위에 `role = "central"`, 같은 `repository`, `schema = 1` 및 `knowledge`를 지정합니다. 중앙에서 직접 실행하면 `central` 출처만 조회합니다.
+
+연결이 누락되거나 설정이 잘못되면 종료 코드 2로 중단합니다. `--source`를 하나 이상 지정하면 지정한 출처만 조회합니다. 중앙 저장소는 로컬 체크아웃을 사용합니다.
 
 ## 지도, 검색, 첨부 확인
 

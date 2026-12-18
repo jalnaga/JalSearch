@@ -8,6 +8,7 @@ import re
 import sys
 
 from . import Index
+from ._knowledge import discover_sources
 
 
 def _named_directory(value):
@@ -77,7 +78,8 @@ def main():
     cache_dir = (Path(cache_base) if cache_base else Path.home() / ".cache") / "jalsearch"
     parser = argparse.ArgumentParser(description="로컬 Markdown 지도와 검색")
     parser.add_argument("--cache-dir", type=Path, default=cache_dir, help="SQLite 캐시 디렉터리")
-    parser.add_argument("--source", type=_named_directory, action="append", required=True, help="허용 출처 이름=디렉터리")
+    parser.add_argument("--source", type=_named_directory, action="append", default=[],
+                        help="허용 출처 이름=디렉터리 (생략하면 JalKnowledge 설정 사용)")
     parser.add_argument("--evidence-root", type=_named_directory, action="append", default=[],
                         help="첨부에 허용할 출처 이름=디렉터리 (반복 지정 가능)")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -95,6 +97,11 @@ def main():
     sources = dict(args.source)
     if len(sources) != len(args.source):
         parser.error("출처 이름을 한 번씩만 지정해 주세요.")
+    if not sources:
+        try:
+            sources = discover_sources()
+        except ValueError as error:
+            parser.error(str(error))
     evidence_roots = defaultdict(list)
     for name, directory in args.evidence_root:
         evidence_roots[name].append(directory)
